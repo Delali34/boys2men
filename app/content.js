@@ -18,12 +18,6 @@ export const IMAGES = {
   audience: { src: "/img4.jpg", alt: "A smiling man in a white shirt leaning on a railing", position: "50% 30%" },
 };
 
-export const HERO_STATS = [
-  { value: "50+", label: "Mentees" },
-  { value: "20", label: "Mentors" },
-  { value: "8", label: "Topics" },
-];
-
 export const DETAILS = [
   { label: "Cohort", value: "2026" },
   { label: "Format", value: "2-day intensive" },
@@ -145,10 +139,10 @@ export const AUDIENCE_POINTS = [
 ];
 
 export const MERCH = [
-  { name: "Signature Polo", detail: "Navy · Embroidered", src: "/merch/polo-navy.jpg", bg: "#ffffff", wide: true },
-  { name: "Mission Tee", detail: "Royal blue · Printed", src: "/merch/tee-blue.jpg", bg: "#bfbfbf" },
-  { name: "Icon Mug", detail: "Ceramic · Printed", src: "/merch/mug-icon.jpg", bg: "#f1f2f5" },
-  { name: "Network Cap", detail: "White · Embroidered", src: "/merch/cap.jpg", bg: "#dbdbdb" },
+  { name: "Signature Polo", detail: "Navy · Embroidered", src: "/merch/polo-navy.jpg" },
+  { name: "Mission Tee", detail: "Royal blue · Printed", src: "/merch/tee-blue.jpg" },
+  { name: "Icon Mug", detail: "Ceramic · Printed", src: "/merch/mug-icon.jpg" },
+  { name: "Network Cap", detail: "White · Embroidered", src: "/merch/cap.jpg" },
 ];
 
 export const PARTNERS = [
