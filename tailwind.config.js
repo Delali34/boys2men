@@ -8,24 +8,27 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        indigo: {
-          DEFAULT: "#3A40BC",
-          deep: "#1A1F4D",
-          darker: "#14184a",
+        // Men Evolving Network brand palette (sampled from the logo artwork)
+        brand: {
+          blue: "#0054A6",
+          "blue-dark": "#00468B",
+          "blue-soft": "#EAF1FA",
+          navy: "#061E3B",
+          orange: "#F7941D",
+          "orange-dark": "#E07F0A",
+          "orange-soft": "#FEF3E6",
         },
-        gold: {
-          DEFAULT: "#FDBD59",
-          dark: "#f0a830",
-        },
-        cream: "#F4F4FB",
-        ink: "#0a0a14",
+        ink: "#0B1B33",
+        muted: "#5B6B82",
+        surface: "#F4F7FB",
+        line: "#E3E9F2",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        serif: ["Georgia", "Times New Roman", "serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
-      letterSpacing: {
-        widest: "0.25em",
+      maxWidth: {
+        site: "1240px",
       },
     },
   },

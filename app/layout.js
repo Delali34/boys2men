@@ -1,33 +1,38 @@
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const sans = Inter({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-sans",
+  display: "swap",
 });
 
-const playfair = Playfair_Display({
+const display = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
 });
+
+const title = "Men Evolving Network | Building Men of Purpose";
+const description =
+  "A mentorship network for young men in Ghana, aged 18–30. Real mentors, honest conversations and a community that helps you become a man of purpose.";
 
 export const metadata = {
   metadataBase: new URL("https://boys2men-six.vercel.app"),
-  title: "Boys2Men | Navigating Manhood — Accra, Ghana 2026",
-  description:
-    "A two-day intensive for young men learning to navigate manhood — on their own terms, in real conversation. Ages 18–30, Accra Ghana.",
+  title,
+  description,
   openGraph: {
-    title: "Boys2Men | Navigating Manhood — Accra, Ghana 2026",
-    description:
-      "A two-day intensive for young men learning to navigate manhood — on their own terms, in real conversation. Ages 18–30, Accra Ghana.",
+    title,
+    description,
     url: "https://boys2men-six.vercel.app",
-    siteName: "Boys2Men",
+    siteName: "Men Evolving Network",
     images: [
       {
         url: "/og-image.png",
-        width: 1280,
-        height: 720,
-        alt: "Boys2Men — Navigating Manhood",
+        width: 1200,
+        height: 630,
+        alt: "Men Evolving Network — Building Men of Purpose",
       },
     ],
     locale: "en_US",
@@ -35,17 +40,20 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Boys2Men | Navigating Manhood — Accra, Ghana 2026",
-    description:
-      "A two-day intensive for young men learning to navigate manhood — on their own terms, in real conversation. Ages 18–30, Accra Ghana.",
+    title,
+    description,
     images: ["/og-image.png"],
   },
 };
 
+export const viewport = {
+  themeColor: "#0054A6",
+};
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className={`${inter.variable} ${playfair.variable} antialiased`}>
+    <html lang="en">
+      <body className={`${sans.variable} ${display.variable} antialiased`}>
         {children}
       </body>
     </html>

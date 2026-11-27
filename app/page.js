@@ -1,906 +1,958 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  AGENDA,
+  AUDIENCE_POINTS,
+  CHALLENGES,
+  CONTACT_EMAIL,
+  DETAILS,
+  FOCUS_AREAS,
+  HERO_STATS,
+  IMAGES,
+  MERCH,
+  NAV_LINKS,
+  PARTNERS,
+  PILLARS,
+  STATS,
+  TOPICS,
+} from "./content";
 
-const TOPIC_TAGS = [
-  "Masculinity",
-  "Mental Health",
-  "Career",
-  "Spirituality",
-  "Relationships",
-  "Leadership",
-  "Money",
-];
+const MAILTO = `mailto:${CONTACT_EMAIL}`;
 
-const STATS = [
-  {
-    big: "63%",
-    body: "of Ghanaian men, 18–30, feel pressured to perform a version of manhood that isn't theirs.",
-    src: "Ghana Statistical Service, 2022",
-  },
-  {
-    big: "↑",
-    body: "Anxiety, depression and suicide rates among young men are climbing.",
-    src: "World Health Organization, 2020",
-  },
-  {
-    big: "1 in 4",
-    body: "feel trapped after school. They don't know who to ask, or where to start.",
-    src: "Boys2Men Field Interviews, 2025",
-  },
-];
+/* ------------------------------------------------------------------ */
+/* Small building blocks                                               */
+/* ------------------------------------------------------------------ */
 
-const REALITY = [
-  {
-    n: "01",
-    label: "The Path Problem",
-    body: "Pressure to succeed is loud. Real opportunity is narrow.",
-  },
-  {
-    n: "02",
-    label: "The Relationship Weight",
-    body: "Family, partners, friends — loaded with rules nobody named.",
-  },
-  {
-    n: "03",
-    label: "The Space That's Missing",
-    body: "Not another lecture. A room where the question can be asked.",
-  },
-];
+function ArrowRight({ className = "h-4 w-4" }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2.25" viewBox="0 0 24 24" aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+    </svg>
+  );
+}
 
-const PILLARS = [
-  { roman: "I", line1: "Navigating", line2: "Manhood." },
-  { roman: "II", line1: "Real Talk,", line2: "Real Growth." },
-  { roman: "III", line1: "Redefining", line2: "Masculinity." },
-];
+function CheckIcon({ className = "h-3.5 w-3.5" }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24" aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+    </svg>
+  );
+}
 
-const TOPICS = [
+function Photo({ img, eager = false }) {
+  return (
+    <img
+      src={img.src}
+      alt={img.alt}
+      className="h-full w-full object-cover"
+      style={{ objectPosition: img.position }}
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
+    />
+  );
+}
+
+function Eyebrow({ children, dark = false }) {
+  return (
+    <p className={`eyebrow ${dark ? "text-white/75" : "text-brand-blue"}`}>
+      <span className="h-2 w-2 rounded-full bg-brand-orange" aria-hidden />
+      {children}
+    </p>
+  );
+}
+
+function SectionHeader({ eyebrow, title, intro, dark = false, align = "split" }) {
+  if (align === "center") {
+    return (
+      <div className="mx-auto max-w-2xl text-center" data-reveal>
+        <Eyebrow dark={dark}>{eyebrow}</Eyebrow>
+        <h2 className={`heading-lg mt-5 ${dark ? "text-white" : "text-ink"}`}>{title}</h2>
+        {intro && <p className={`mt-5 text-lg leading-relaxed ${dark ? "text-white/70" : "text-muted"}`}>{intro}</p>}
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-6 lg:grid-cols-12 lg:items-end" data-reveal>
+      <div className="lg:col-span-7">
+        <Eyebrow dark={dark}>{eyebrow}</Eyebrow>
+        <h2 className={`heading-lg mt-5 ${dark ? "text-white" : "text-ink"}`}>{title}</h2>
+      </div>
+      {intro && (
+        <p className={`text-[17px] leading-relaxed lg:col-span-5 lg:pb-2 ${dark ? "text-white/70" : "text-muted"}`}>
+          {intro}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const SOCIALS = [
   {
-    name: "Masculinity",
+    label: "Instagram",
+    href: "#",
     icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+      <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
     ),
   },
   {
-    name: "Mental Health",
+    label: "LinkedIn",
+    href: "#",
     icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+      <svg className="h-[17px] w-[17px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
+        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+      </svg>
     ),
   },
   {
-    name: "Healthy Relationships",
+    label: "X",
+    href: "#",
     icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
-    ),
-  },
-  {
-    name: "Entrepreneurship",
-    icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15.59 14.37a6 6 0 0 1-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 0 0 6.16-12.12A14.98 14.98 0 0 0 9.631 8.41m5.96 5.96a14.926 14.926 0 0 1-5.841 2.58m-.119-8.54a6 6 0 0 0-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 0 0-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 0 1-2.448-2.448 14.9 14.9 0 0 1 .06-.312m-2.24 2.39a4.493 4.493 0 0 0-1.757 4.306 4.493 4.493 0 0 0 4.306-1.758M16.5 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" />
-    ),
-  },
-  {
-    name: "Leadership",
-    icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.32.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .32-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" />
-    ),
-  },
-  {
-    name: "Financial Literacy",
-    icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-    ),
-  },
-  {
-    name: "Spirituality",
-    icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
-    ),
-  },
-  {
-    name: "Mindset",
-    icon: (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.383a14.406 14.406 0 0 1-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 1 0-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+      <svg className="h-[15px] w-[15px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      </svg>
     ),
   },
 ];
 
-const DAY_ONE = [
-  { time: "09:00", title: "Opening Session" },
-  { time: "10:30", title: "Mentorship · Block A" },
-  { time: "14:00", title: "Mentorship · Block B" },
-  { time: "16:30", title: "Panel Discussion" },
-];
+/* ------------------------------------------------------------------ */
+/* Navbar                                                              */
+/* ------------------------------------------------------------------ */
 
-const DAY_TWO = [
-  { time: "09:30", title: "Mentorship · Block C" },
-  { time: "11:30", title: "Interactive Breakouts" },
-  { time: "15:00", title: "1:1 Mentor Sessions" },
-  { time: "17:00", title: "Closing Commitments" },
-];
-
-const PARTNERS = [
-  "Mental Health Authority",
-  "Ghana Tech Lab",
-  "YALI Network",
-  "Stanbic Bank",
-  "Impact Hub Accra",
-  "+ Your Org",
-];
-
-// Brand photography
-const HERO_IMG = "/img2.jpg";
-const PROGRAM_IMG = "/img1.jpg";
-const AUDIENCE_IMG = "/img4.jpg";
-const CROSSROADS_IMG = "/img3.jpg";
-
-export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
+function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
-  }, [menuOpen]);
+  }, [open]);
 
   return (
-    <div className="min-h-screen bg-white text-[#0f0f23]">
-      {/* ============== NAVBAR ============== */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-b border-gray-200/60">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="h-[80px] flex items-center justify-between">
-            <a href="#top" className="flex items-center">
-              <img src="/logo.png" alt="Boys2Men" className="h-14 md:h-16 w-auto" />
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          scrolled ? "bg-white/90 shadow-[0_1px_0_#E3E9F2] backdrop-blur-xl" : "bg-transparent"
+        }`}
+      >
+        <div className="container-site flex h-20 items-center justify-between">
+          <a href="#top" className="flex items-center" aria-label="Men Evolving Network — home">
+            <img src="/brand/logo.png" alt="Men Evolving Network" className="h-11 w-auto sm:h-12" />
+          </a>
+
+          <nav className="hidden items-center gap-9 lg:flex" aria-label="Main">
+            {NAV_LINKS.map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                className="text-[15px] font-medium text-muted transition-colors hover:text-ink"
+              >
+                {l.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-2 lg:flex">
+            <a href={MAILTO} className="px-4 py-2.5 text-[15px] font-semibold text-ink transition-colors hover:text-brand-blue">
+              Become a mentor
             </a>
-
-            <nav className="hidden md:flex items-center gap-10">
-              {[
-                ["About", "#reality"],
-                ["Program", "#program"],
-                ["Agenda", "#agenda"],
-                ["Partners", "#partners"],
-              ].map(([label, href]) => (
-                <a
-                  key={label}
-                  href={href}
-                  className="text-[14px] font-medium text-gray-500 hover:text-[#0f0f23] transition-colors duration-200"
-                >
-                  {label}
-                </a>
-              ))}
-            </nav>
-
-            <div className="hidden md:flex items-center gap-3">
-              <a
-                href="#apply"
-                className="text-[14px] font-semibold text-gray-600 hover:text-[#0f0f23] transition-colors px-4 py-2.5"
-              >
-                Become a Mentor
-              </a>
-              <a
-                href="#apply"
-                className="text-[14px] font-semibold bg-[#0054a5] text-white px-6 py-2.5 rounded-full hover:bg-[#003f7a] transition-all duration-200 hover:shadow-lg hover:shadow-indigo-500/25"
-              >
-                Apply Now
-              </a>
-            </div>
-
-            <button
-              onClick={() => setMenuOpen(true)}
-              className="md:hidden relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
-              aria-label="Open menu"
-            >
-              <svg className="w-5 h-5 text-[#0f0f23]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 7.5h16.5M3.75 16.5h16.5" />
-              </svg>
-            </button>
+            <a href="#join" className="btn-primary px-5 py-2.5 text-[14px]">
+              Join the network
+            </a>
           </div>
+
+          <button
+            onClick={() => setOpen(true)}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink lg:hidden"
+            aria-label="Open menu"
+            aria-expanded={open}
+          >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden>
+              <path strokeLinecap="round" d="M4 8h16M4 16h16" />
+            </svg>
+          </button>
         </div>
       </header>
 
-      {/* ============== MOBILE MENU OVERLAY ============== */}
+      {/* Mobile menu */}
       <div
-        className={`md:hidden fixed inset-0 z-[60] transition-opacity duration-300 ${
-          menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        className={`fixed inset-0 z-[60] bg-brand-navy transition-opacity duration-300 lg:hidden ${
+          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
-        aria-hidden={!menuOpen}
+        role="dialog"
+        aria-modal="true"
+        aria-hidden={!open}
       >
-        {/* Backdrop */}
-        <div
-          className="absolute inset-0 bg-[#0054a5]"
-          onClick={() => setMenuOpen(false)}
-        />
-
-        {/* Decorative glow */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(255,189,88,0.18),transparent)] pointer-events-none" />
-
-        {/* Panel content */}
-        <div className="relative h-full flex flex-col">
-          {/* Top bar */}
-          <div className="flex items-center justify-between px-5 sm:px-8 h-[80px] border-b border-white/[0.08]">
-            <a href="#top" onClick={() => setMenuOpen(false)} className="flex items-center">
-              <img src="/logo.png" alt="Boys2Men" className="h-14 w-auto brightness-0 invert" />
-            </a>
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-blue/40 blur-3xl" />
+        <div className="relative flex h-full flex-col">
+          <div className="container-site flex h-20 items-center justify-between border-b border-white/10">
+            <img src="/brand/logo-white.png" alt="Men Evolving Network" className="h-11 w-auto" />
             <button
-              onClick={() => setMenuOpen(false)}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-white/[0.08] hover:bg-white/[0.15] transition-colors"
+              onClick={() => setOpen(false)}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white"
               aria-label="Close menu"
             >
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden>
+                <path strokeLinecap="round" d="M6 18 18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
 
-          {/* Nav links */}
-          <nav className="flex-1 px-5 sm:px-8 pt-10 overflow-y-auto">
-            <p className="text-white/40 text-[11px] font-semibold tracking-[0.15em] uppercase mb-6">Menu</p>
-            <div className="space-y-1">
-              {[
-                ["About", "#reality"],
-                ["Program", "#program"],
-                ["Agenda", "#agenda"],
-                ["Partners", "#partners"],
-              ].map(([label, href], i) => (
-                <a
-                  key={label}
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  className="group flex items-center justify-between text-white text-3xl font-bold py-5 border-b border-white/[0.08] transition-colors hover:text-[#FFBD58]"
-                >
-                  <span className="flex items-center gap-4">
-                    <span className="text-white/30 text-sm font-mono font-normal w-6">
-                      0{i + 1}
-                    </span>
-                    {label}
-                  </span>
-                  <svg className="w-5 h-5 text-white/30 group-hover:text-[#FFBD58] transition-all group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                  </svg>
-                </a>
-              ))}
-            </div>
-
-            <div className="mt-12 space-y-3">
+          <nav className="container-site flex-1 overflow-y-auto pt-8" aria-label="Mobile">
+            {NAV_LINKS.map((l, i) => (
               <a
-                href="#apply"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-center gap-2 bg-[#FFBD58] text-[#0f0f23] font-bold text-base px-8 py-4 rounded-full hover:bg-[#ffcb78] transition-colors"
+                key={l.label}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="group flex items-center justify-between border-b border-white/10 py-5 font-display text-[28px] font-semibold tracking-tight text-white"
               >
-                Apply Now
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                </svg>
+                <span className="flex items-baseline gap-4">
+                  <span className="w-6 text-sm font-medium text-brand-orange">0{i + 1}</span>
+                  {l.label}
+                </span>
+                <ArrowRight className="h-5 w-5 text-white/30 transition group-hover:translate-x-1 group-hover:text-brand-orange" />
               </a>
-              <a
-                href="#apply"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-center gap-2 border border-white/20 text-white font-medium text-base px-8 py-4 rounded-full hover:bg-white/10 transition-colors"
-              >
-                Become a Mentor
+            ))}
+            <div className="mt-10 grid gap-3 pb-10">
+              <a href="#join" onClick={() => setOpen(false)} className="btn-orange w-full">
+                Join the network <ArrowRight />
+              </a>
+              <a href={MAILTO} onClick={() => setOpen(false)} className="btn-ghost-dark w-full">
+                Become a mentor
               </a>
             </div>
           </nav>
 
-          {/* Footer */}
-          <div className="px-5 sm:px-8 py-6 border-t border-white/[0.08]">
-            <p className="text-white/40 text-[11px] font-semibold tracking-[0.15em] uppercase mb-3">Get in Touch</p>
-            <a
-              href="mailto:hello@boys2men.gh"
-              className="text-white font-semibold text-base hover:text-[#FFBD58] transition-colors"
-            >
-              hello@boys2men.gh
+          <div className="container-site flex items-center justify-between border-t border-white/10 py-6">
+            <a href={MAILTO} className="text-sm font-medium text-white/70">
+              {CONTACT_EMAIL}
             </a>
-            <div className="flex gap-2 mt-4">
-              {["IG", "LinkedIn", "X"].map((s) => (
+            <div className="flex gap-2">
+              {SOCIALS.map((s) => (
                 <a
-                  key={s}
-                  href="#"
-                  className="w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white/60 text-xs font-semibold hover:bg-[#FFBD58] hover:text-[#0f0f23] hover:border-[#FFBD58] transition-all"
+                  key={s.label}
+                  href={s.href}
+                  aria-label={s.label}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80"
                 >
-                  {s}
+                  {s.icon}
                 </a>
               ))}
             </div>
           </div>
         </div>
       </div>
+    </>
+  );
+}
 
-      {/* ============== HERO ============== */}
-      <section id="top" className="relative bg-[#0054a5] overflow-hidden">
-        {/* Background ambience */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_85%_30%,rgba(255,189,88,0.18),transparent)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_10%_70%,rgba(0,40,90,0.4),transparent)]" />
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
 
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-[120px] md:pt-[140px] pb-16 md:pb-24">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* LEFT — content */}
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 bg-white/[0.06] border border-white/[0.08] backdrop-blur-sm px-3.5 py-1.5 rounded-full mb-8">
-                <span className="text-[#FFBD58] text-[11px]">&#9670;</span>
-                <span className="text-white/80 text-[12px] font-semibold tracking-[0.12em] uppercase">Cohort 2026 &middot; Accra</span>
-              </div>
+function Hero() {
+  return (
+    <section id="top" className="relative overflow-hidden bg-white pt-28 sm:pt-32 lg:pt-36">
+      {/* Background texture */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,#DCE4EF_1px,transparent_0)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_70%_60%_at_70%_30%,black,transparent)]"
+        aria-hidden
+      />
+      <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-brand-blue-soft blur-3xl" aria-hidden />
 
-              <h1 className="text-white font-extrabold text-[clamp(2.25rem,5vw,4rem)] leading-[1.06] tracking-[-0.025em]">
-                Navigating
-                <br />
-                Manhood.
-                <br />
-                <span className="text-[#FFBD58]">On Their Terms.</span>
-              </h1>
-
-              <p className="mt-7 text-white/60 text-base md:text-lg leading-relaxed max-w-md">
-                Two days of real conversation for young men aged 18–30 in Accra, Ghana.
-              </p>
-
-              <div className="flex flex-wrap gap-3 mt-9">
-                <a
-                  href="#apply"
-                  className="group inline-flex items-center gap-2.5 bg-[#FFBD58] text-[#0f0f23] font-semibold text-[14px] px-7 py-3.5 rounded-full hover:bg-[#ffcb78] transition-all duration-300 hover:shadow-xl hover:shadow-black/20 hover:-translate-y-0.5"
-                >
-                  Apply for Cohort
-                  <svg className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                  </svg>
-                </a>
-                <a
-                  href="#program"
-                  className="inline-flex items-center gap-2 text-white font-medium text-[14px] px-6 py-3.5 hover:text-[#FFBD58] transition-colors duration-200"
-                >
-                  Learn more
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-                  </svg>
-                </a>
-              </div>
-
-              {/* Stats row */}
-              <div className="mt-12 grid grid-cols-3 gap-6 max-w-md border-t border-white/[0.1] pt-7">
-                {[
-                  ["50+", "Mentees"],
-                  ["20", "Mentors"],
-                  ["8", "Topics"],
-                ].map(([val, label]) => (
-                  <div key={label}>
-                    <p className="text-[#FFBD58] font-extrabold text-2xl md:text-3xl leading-none">{val}</p>
-                    <p className="text-white/45 text-[11px] font-semibold tracking-[0.1em] uppercase mt-2">{label}</p>
-                  </div>
-                ))}
-              </div>
+      <div className="container-site relative">
+        <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
+          {/* Copy */}
+          <div className="lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-muted shadow-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-orange opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-orange" />
+              </span>
+              Applications open · Cohort 2026
             </div>
 
-            {/* RIGHT — image with layered accents */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative w-full max-w-[420px] mx-auto lg:ml-auto lg:mr-0">
-                {/* Gold offset block */}
-                <div className="absolute -bottom-4 -right-4 md:-bottom-6 md:-right-6 w-[88%] h-[88%] bg-[#FFBD58] rounded-2xl" />
-                {/* Indigo grid texture frame */}
-                <div className="absolute -top-3 -left-3 md:-top-5 md:-left-5 w-24 h-24 border-2 border-[#FFBD58]/40 rounded-2xl" />
-
-                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden ring-1 ring-white/10 shadow-2xl shadow-black/30">
-                  <img
-                    src={HERO_IMG}
-                    alt="A young Ghanaian man, ready to grow"
-                    className="w-full h-full object-cover"
-                    loading="eager"
-                  />
-                  {/* Caption pill */}
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center gap-2.5 bg-black/40 backdrop-blur-md px-4 py-2.5 rounded-full border border-white/10">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FFBD58] pulse-dot shrink-0" />
-                    <p className="text-white text-[12px] font-medium truncate">Real men. Real conversations. Real growth.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Details strip */}
-        <div className="relative border-t border-white/[0.08] bg-[#004a92]">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-            <dl className="grid grid-cols-2 md:grid-cols-4">
-              {[
-                ["Cohort", "2026"],
-                ["Format", "2-Day Intensive"],
-                ["For", "Men, 18–30"],
-                ["Location", "Accra, Ghana"],
-              ].map(([k, v], i) => (
-                <div
-                  key={k}
-                  className={`py-5 md:py-6 ${i > 0 ? "md:border-l border-white/[0.08] md:pl-8" : ""}`}
+            <h1 className="heading-xl mt-7 text-[clamp(2.75rem,6vw,5rem)] text-ink">
+              Building men
+              <br />
+              of{" "}
+              <span className="relative whitespace-nowrap text-brand-blue">
+                purpose.
+                <svg
+                  className="absolute -bottom-2 left-0 h-3 w-full text-brand-orange"
+                  viewBox="0 0 200 12"
+                  preserveAspectRatio="none"
+                  aria-hidden
                 >
-                  <dt className="text-white/35 text-[11px] font-semibold tracking-[0.15em] uppercase mb-1">{k}</dt>
-                  <dd className="text-white font-semibold text-[15px]">{v}</dd>
+                  <path d="M3 9C55 3 140 2 197 7" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                </svg>
+              </span>
+            </h1>
+
+            <p className="mt-8 max-w-[30rem] text-lg leading-relaxed text-muted">
+              A mentorship network for young men in Ghana, aged 18–30. Real mentors, honest conversations and a
+              community that helps you grow.
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a href="#join" className="btn-primary group">
+                Join the network
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </a>
+              <a href="#program" className="btn-ghost">
+                Explore the program
+              </a>
+            </div>
+
+            <dl className="mt-12 flex gap-10 border-t border-line pt-8">
+              {HERO_STATS.map((s) => (
+                <div key={s.label}>
+                  <dt className="sr-only">{s.label}</dt>
+                  <dd className="font-display text-3xl font-semibold tracking-tight text-ink">{s.value}</dd>
+                  <p className="mt-1 text-[13px] font-medium text-muted">{s.label}</p>
                 </div>
               ))}
             </dl>
           </div>
-        </div>
-      </section>
 
-
-      {/* ============== 01 — THE REALITY (Quote) ============== */}
-      <section id="reality" className="relative bg-white overflow-hidden">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 md:py-32">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            <div className="lg:col-span-5 order-2 lg:order-1">
-              <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-gray-100">
-                <img
-                  src={CROSSROADS_IMG}
-                  alt="A man at a crossroads"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6">
-                  <p className="text-white/80 text-[11px] font-semibold tracking-[0.15em] uppercase mb-1">At the crossroads</p>
-                  <p className="text-white font-bold text-lg leading-tight">The questions every young man faces.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 order-1 lg:order-2">
-              <div className="inline-flex items-center gap-2 bg-[#0054a5]/[0.06] px-4 py-2 rounded-full mb-8">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0054a5]" />
-                <span className="text-[#0054a5] text-[12px] font-semibold tracking-[0.12em] uppercase">The Reality</span>
-              </div>
-
-              <div className="text-[#0054a5]/15 font-extrabold text-7xl md:text-8xl leading-none mb-4 select-none">&ldquo;</div>
-
-              <blockquote className="text-[#0f0f23] font-extrabold text-[clamp(1.5rem,3.5vw,2.5rem)] leading-[1.2] tracking-[-0.02em]">
-                I don&rsquo;t know who I&rsquo;m supposed to be —
-                <span className="text-[#0054a5]"> only who I&rsquo;m supposed to look like.</span>
-              </blockquote>
-
-              <div className="mt-8 flex items-center gap-3">
-                <div className="h-px w-8 bg-[#FFBD58]" />
-                <p className="text-gray-400 text-[12px] font-semibold tracking-[0.12em] uppercase">
-                  Boys2Men Field Interview · Accra · 2025
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============== 02 — THE NUMBERS ============== */}
-      <section className="bg-[#f7f8fc]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 md:py-32">
-          <div className="text-center mb-16 md:mb-20">
-            <div className="inline-flex items-center gap-2 bg-[#0054a5]/[0.06] px-4 py-2 rounded-full mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0054a5]" />
-              <span className="text-[#0054a5] text-[12px] font-semibold tracking-[0.12em] uppercase">The Numbers</span>
-            </div>
-            <h2 className="text-[#0f0f23] font-extrabold text-[clamp(2rem,4vw,3rem)] leading-[1.1] tracking-[-0.02em]">
-              The numbers beneath the silence.
-            </h2>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-5 md:gap-6">
-            {STATS.map((s, i) => (
+          {/* Composition — echoes the two figures in the logo */}
+          <div className="lg:col-span-6">
+            <div className="relative mx-auto aspect-[10/11] w-full max-w-[480px] lg:ml-auto lg:mr-0 lg:max-w-[540px]">
+              <div className="float-y absolute left-[3%] top-[3%] aspect-square w-[23%] rounded-full bg-brand-orange" aria-hidden />
               <div
-                key={i}
-                className="bg-white rounded-2xl p-8 md:p-10 border border-gray-200/80 hover:border-[#0054a5]/20 hover:shadow-lg hover:shadow-indigo-500/5 transition-all duration-300"
-              >
-                <p className="text-[#0054a5] font-extrabold text-6xl md:text-7xl leading-none mb-6">
-                  {s.big}
-                </p>
-                <p className="text-[#0f0f23] text-base md:text-[17px] leading-[1.55] mb-6">
-                  {s.body}
-                </p>
-                <div className="flex items-center gap-2">
-                  <div className="w-5 h-px bg-[#FFBD58]" />
-                  <p className="text-gray-400 text-[11px] font-semibold tracking-[0.1em] uppercase">{s.src}</p>
-                </div>
+                className="absolute bottom-0 left-0 h-[42%] w-[44%] rounded-t-full border-[16px] border-b-0 border-brand-blue sm:border-[22px]"
+                aria-hidden
+              />
+              <div className="arch absolute bottom-0 right-0 h-[93%] w-[74%] overflow-hidden bg-brand-blue-soft shadow-[0_40px_80px_-30px_rgba(6,30,59,0.45)]">
+                <Photo img={IMAGES.hero} eager />
+                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-navy/40 to-transparent" />
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* ============== 03 — THE CHALLENGES ============== */}
-      <section className="bg-white">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 md:py-32">
-          <div className="text-center mb-16 md:mb-20">
-            <div className="inline-flex items-center gap-2 bg-[#0054a5]/[0.06] px-4 py-2 rounded-full mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0054a5]" />
-              <span className="text-[#0054a5] text-[12px] font-semibold tracking-[0.12em] uppercase">The Challenges</span>
-            </div>
-            <h2 className="text-[#0f0f23] font-extrabold text-[clamp(2rem,4vw,3rem)] leading-[1.1] tracking-[-0.02em] max-w-2xl mx-auto">
-              Pressure is high. Opportunity is narrow.
-            </h2>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-5 md:gap-6">
-            {REALITY.map((r) => (
-              <div
-                key={r.n}
-                className="relative bg-[#0054a5] rounded-2xl p-8 md:p-10 overflow-hidden group hover:-translate-y-1 transition-all duration-300"
-              >
-                <div className="absolute top-6 right-6 text-white/[0.06] font-extrabold text-8xl leading-none select-none pointer-events-none">
-                  {r.n}
+              <div className="absolute bottom-[7%] left-[4%] z-10 flex items-center gap-3 rounded-2xl border border-white/60 bg-white/95 p-3 pr-5 shadow-[0_20px_40px_-15px_rgba(6,30,59,0.35)] backdrop-blur">
+                <img src="/brand/mark.png" alt="" className="h-10 w-10 object-contain" />
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Next cohort</p>
+                  <p className="font-display text-[15px] font-semibold text-ink">2026 · Accra, Ghana</p>
                 </div>
-                <div className="relative">
-                  <div className="w-10 h-10 rounded-xl bg-[#FFBD58] flex items-center justify-center mb-8">
-                    <span className="text-[#0f0f23] font-bold text-sm">{r.n}</span>
-                  </div>
-                  <h3 className="text-white font-bold text-xl md:text-2xl leading-tight mb-4">
-                    {r.label}
-                  </h3>
-                  <p className="text-white/60 text-[15px] leading-relaxed">
-                    {r.body}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============== 04 — THE PROGRAM ============== */}
-      <section id="program" className="bg-[#f7f8fc]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 md:py-32">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <div className="order-2 lg:order-1">
-              <div className="aspect-[4/5] rounded-3xl overflow-hidden bg-[#e8e9f0]">
-                <img
-                  src={PROGRAM_IMG}
-                  alt="Mentorship in conversation"
-                  className="w-full h-full object-cover"
-                />
               </div>
             </div>
+          </div>
+        </div>
 
-            <div className="order-1 lg:order-2">
-              <div className="inline-flex items-center gap-2 bg-[#0054a5]/[0.06] px-4 py-2 rounded-full mb-8">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0054a5]" />
-                <span className="text-[#0054a5] text-[12px] font-semibold tracking-[0.12em] uppercase">The Program</span>
-              </div>
+        {/* Details */}
+        <dl
+          className="relative mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-[0_1px_2px_rgba(6,30,59,0.04)] md:grid-cols-4 lg:mt-20"
+         
+        >
+          {DETAILS.map((d) => (
+            <div key={d.label} className="bg-white px-5 py-5 sm:px-7 sm:py-6">
+              <dt className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">{d.label}</dt>
+              <dd className="mt-1.5 font-display text-[17px] font-semibold text-ink sm:text-lg">{d.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="h-20 lg:h-28" />
+    </section>
+  );
+}
 
-              <h2 className="text-[#0f0f23] font-extrabold text-[clamp(2rem,4vw,2.75rem)] leading-[1.1] tracking-[-0.02em] mb-6">
-                A place to land, while you figure out
-                <span className="text-[#0054a5]"> where you&rsquo;re going.</span>
-              </h2>
+/* ------------------------------------------------------------------ */
+/* About / the reality                                                 */
+/* ------------------------------------------------------------------ */
 
-              <p className="text-gray-500 text-[17px] leading-relaxed mb-10 max-w-lg">
-                Mentors who&rsquo;ve walked the road. No lectures, no
-                performance. Two days, real conversation.
+function About() {
+  return (
+    <section id="about" className="bg-surface py-24 lg:py-32">
+      <div className="container-site grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
+        <div className="lg:col-span-5" data-reveal>
+          <div className="relative mx-auto max-w-[420px]">
+            <div className="arch aspect-[4/5] overflow-hidden bg-line">
+              <Photo img={IMAGES.about} />
+            </div>
+            <div className="absolute -bottom-5 -right-5 aspect-square w-24 rounded-full bg-brand-orange sm:w-28" aria-hidden />
+          </div>
+        </div>
+
+        <div className="lg:col-span-7" data-reveal style={{ "--reveal-delay": "100ms" }}>
+          <Eyebrow>About the network</Eyebrow>
+          <blockquote className="mt-7 font-display text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-ink">
+            “I don’t know who I’m supposed to be —{" "}
+            <span className="text-brand-blue">only who I’m supposed to look like.”</span>
+          </blockquote>
+          <p className="mt-5 text-sm font-medium text-muted">— Field interview, Accra, 2025</p>
+
+          <div className="mt-10 border-t border-line pt-8">
+            <p className="max-w-xl text-[17px] leading-relaxed text-muted">
+              Men Evolving Network exists for that question. We pair young men with mentors who’ve walked the road
+              and create rooms where honest conversation is normal.
+            </p>
+            <a href="#program" className="mt-6 inline-flex items-center gap-2 font-semibold text-brand-blue hover:gap-3 transition-all">
+              How the program works <ArrowRight />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Numbers                                                             */
+/* ------------------------------------------------------------------ */
+
+function Numbers() {
+  return (
+    <section className="relative overflow-hidden bg-brand-navy py-24 lg:py-32">
+      <div className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-brand-blue/30 blur-3xl" aria-hidden />
+      <div className="container-site relative">
+        <SectionHeader
+          dark
+          eyebrow="The numbers"
+          title="The numbers beneath the silence."
+          intro="Young men are carrying more than they say. The data shows why a network like this matters."
+        />
+
+        <div className="mt-16 grid border-t border-white/10 md:grid-cols-3">
+          {STATS.map((s, i) => (
+            <div
+              key={s.value}
+              data-reveal
+              style={{ "--reveal-delay": `${i * 100}ms` }}
+              className={`py-10 md:py-12 ${i > 0 ? "border-t border-white/10 md:border-l md:border-t-0 md:pl-10" : "md:pr-10"}`}
+            >
+              <div className="mb-8 h-1 w-10 rounded-full bg-brand-orange" />
+              <p className="font-display text-[clamp(3rem,5.5vw,4.25rem)] font-semibold leading-none tracking-[-0.03em] text-white">
+                {s.value}
               </p>
-
-              <div className="grid grid-cols-2 gap-3 max-w-md">
-                {[
-                  "Leadership",
-                  "Career",
-                  "Finances",
-                  "Mindset",
-                  "Spirituality",
-                  "Family",
-                ].map((item) => (
-                  <div key={item} className="flex items-center gap-3 bg-white rounded-xl px-4 py-3 border border-gray-200/80">
-                    <div className="w-2 h-2 rounded-full bg-[#FFBD58]" />
-                    <span className="text-[#0f0f23] text-[14px] font-medium">{item}</span>
-                  </div>
-                ))}
-              </div>
+              <p className="mt-6 max-w-xs text-[16px] leading-relaxed text-white/75">{s.body}</p>
+              <p className="mt-6 text-[12px] font-medium uppercase tracking-[0.12em] text-white/40">{s.source}</p>
             </div>
-          </div>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* ============== 05 — PILLARS ============== */}
-      <section className="bg-[#0054a5] relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_120%,rgba(255,189,88,0.1),transparent)]" />
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 md:py-32">
-          <div className="text-center mb-16 md:mb-20">
-            <div className="inline-flex items-center gap-2 bg-white/[0.08] border border-white/[0.06] px-4 py-2 rounded-full mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FFBD58]" />
-              <span className="text-white/70 text-[12px] font-semibold tracking-[0.12em] uppercase">Our Pillars</span>
-            </div>
-            <h2 className="text-white font-extrabold text-[clamp(2rem,4vw,3rem)] leading-[1.1] tracking-[-0.02em]">
-              What we stand for.
-            </h2>
-          </div>
+/* ------------------------------------------------------------------ */
+/* Challenges                                                          */
+/* ------------------------------------------------------------------ */
 
-          <div className="grid md:grid-cols-3 gap-5 md:gap-6">
-            {PILLARS.map((p, i) => (
+function Challenges() {
+  return (
+    <section className="bg-white py-24 lg:py-32">
+      <div className="container-site">
+        <SectionHeader
+          eyebrow="The challenge"
+          title="Pressure is high. Opportunity is narrow."
+          intro="Three things we hear again and again from young men across Ghana."
+        />
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
+          {CHALLENGES.map((c, i) => (
+            <article
+              key={c.title}
+              data-reveal
+              style={{ "--reveal-delay": `${i * 90}ms` }}
+              className="group relative overflow-hidden rounded-3xl border border-line bg-white p-8 transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/25 hover:shadow-[0_24px_50px_-28px_rgba(0,84,166,0.45)] lg:p-10"
+            >
               <div
-                key={p.roman}
-                className="relative bg-white/[0.06] border border-white/[0.08] rounded-2xl p-8 md:p-10 backdrop-blur-sm hover:bg-white/[0.1] transition-all duration-300 group"
-              >
-                <span className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#FFBD58] text-[#0f0f23] font-bold text-lg mb-8">
-                  {p.roman}
-                </span>
-                <h3 className="text-white font-bold text-2xl md:text-3xl leading-[1.15] tracking-[-0.01em]">
-                  {p.line1}
-                  <br />
-                  {p.line2}
-                </h3>
-              </div>
-            ))}
-          </div>
+                className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-blue-soft transition-transform duration-500 group-hover:scale-125"
+                aria-hidden
+              />
+              <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-brand-blue text-sm font-semibold text-white">
+                0{i + 1}
+              </span>
+              <h3 className="relative mt-10 font-display text-2xl font-semibold tracking-tight text-ink">{c.title}</h3>
+              <p className="relative mt-3 text-[16px] leading-relaxed text-muted">{c.body}</p>
+            </article>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* ============== 06 — TOPICS ============== */}
-      <section className="bg-white">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 md:py-32">
-          <div className="text-center mb-16 md:mb-20">
-            <div className="inline-flex items-center gap-2 bg-[#0054a5]/[0.06] px-4 py-2 rounded-full mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0054a5]" />
-              <span className="text-[#0054a5] text-[12px] font-semibold tracking-[0.12em] uppercase">The Conversations</span>
+/* ------------------------------------------------------------------ */
+/* Program                                                             */
+/* ------------------------------------------------------------------ */
+
+function Program() {
+  return (
+    <section id="program" className="bg-surface py-24 lg:py-32">
+      <div className="container-site grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
+        <div className="order-2 lg:order-1" data-reveal>
+          <div className="relative mx-auto max-w-[460px]">
+            <div className="absolute -left-5 -top-5 aspect-square w-24 rounded-full bg-brand-blue sm:w-28" aria-hidden />
+            <div className="arch relative aspect-[4/5] overflow-hidden bg-line shadow-[0_40px_80px_-40px_rgba(6,30,59,0.5)]">
+              <Photo img={IMAGES.program} />
             </div>
-            <h2 className="text-[#0f0f23] font-extrabold text-[clamp(2rem,4vw,3rem)] leading-[1.1] tracking-[-0.02em] max-w-xl mx-auto">
-              Eight conversations that don&rsquo;t happen anywhere else.
-            </h2>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {TOPICS.map((t, i) => (
-              <div
-                key={t.name}
-                className="group relative bg-[#f7f8fc] rounded-2xl p-6 md:p-7 hover:bg-[#0054a5] border border-gray-200/60 hover:border-[#0054a5] transition-all duration-300 cursor-default overflow-hidden"
-              >
-                <span className="absolute top-5 right-5 text-[#0054a5]/15 group-hover:text-white/15 font-extrabold text-2xl leading-none transition-colors duration-300">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="w-12 h-12 rounded-xl bg-white group-hover:bg-white/10 border border-gray-200/60 group-hover:border-white/10 flex items-center justify-center mb-6 transition-all duration-300">
-                  <svg
-                    className="w-6 h-6 text-[#0054a5] group-hover:text-[#FFBD58] transition-colors duration-300"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    viewBox="0 0 24 24"
-                  >
-                    {t.icon}
-                  </svg>
-                </div>
-                <h3 className="text-[#0f0f23] group-hover:text-white font-bold text-lg leading-tight transition-colors duration-300">
-                  {t.name}
-                </h3>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============== 07 — AGENDA ============== */}
-      <section id="agenda" className="bg-[#f7f8fc]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 md:py-32">
-          <div className="text-center mb-16 md:mb-20">
-            <div className="inline-flex items-center gap-2 bg-[#0054a5]/[0.06] px-4 py-2 rounded-full mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0054a5]" />
-              <span className="text-[#0054a5] text-[12px] font-semibold tracking-[0.12em] uppercase">The Weekend</span>
-            </div>
-            <h2 className="text-[#0f0f23] font-extrabold text-[clamp(2rem,4vw,3rem)] leading-[1.1] tracking-[-0.02em]">
-              The shape of two days.
-            </h2>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6 md:gap-8">
-            {[
-              { name: "Day One", sub: "Saturday", items: DAY_ONE },
-              { name: "Day Two", sub: "Sunday", items: DAY_TWO },
-            ].map((day) => (
-              <div key={day.name} className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden">
-                <div className="flex items-center justify-between px-8 py-5 border-b border-gray-100">
-                  <h3 className="text-[#0f0f23] font-bold text-xl">
-                    {day.name}
-                  </h3>
-                  <span className="text-gray-400 text-[12px] font-semibold tracking-[0.12em] uppercase">{day.sub}</span>
-                </div>
-                <div className="px-8 py-2">
-                  {day.items.map((item, i) => (
-                    <div
-                      key={i}
-                      className={`flex items-center gap-5 py-5 ${i < day.items.length - 1 ? "border-b border-gray-100" : ""}`}
-                    >
-                      <span className="text-[#0054a5] font-mono text-[13px] font-semibold w-14 shrink-0">
-                        {item.time}
-                      </span>
-                      <span className="text-[#0f0f23] font-semibold text-[16px]">
-                        {item.title}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============== 08 — WHO IT'S FOR ============== */}
-      <section className="bg-[#0054a5] relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_120%,rgba(255,189,88,0.1),transparent)]" />
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 md:py-32">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 bg-white/[0.08] border border-white/[0.06] px-4 py-2 rounded-full mb-8">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FFBD58]" />
-                <span className="text-white/70 text-[12px] font-semibold tracking-[0.12em] uppercase">Who It&rsquo;s For</span>
-              </div>
-
-              <h2 className="text-white font-extrabold text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.08] tracking-[-0.025em] mb-8">
-                If this is you,
-                <br />
-                <span className="text-[#FFBD58]">this is for you.</span>
-              </h2>
-
-              <p className="text-white/55 text-lg leading-relaxed max-w-md mb-10">
-                Young men in Ghana, aged 18–30, ready for honest conversations about the road ahead.
-              </p>
-
-              <div className="grid grid-cols-3 gap-4 max-w-sm">
-                {[
-                  ["18–30", "Age Range"],
-                  ["Accra", "Location"],
-                  ["2 Days", "Duration"],
-                ].map(([val, label]) => (
-                  <div key={label} className="bg-white/[0.06] border border-white/[0.08] rounded-xl p-4 text-center">
-                    <p className="text-[#FFBD58] font-extrabold text-xl leading-none mb-1.5">{val}</p>
-                    <p className="text-white/40 text-[11px] font-semibold tracking-wide uppercase">{label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <div className="aspect-[4/5] rounded-3xl overflow-hidden ring-1 ring-white/10">
-                <img
-                  src={AUDIENCE_IMG}
-                  alt="Young man portrait"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+            <div className="absolute -bottom-6 right-4 rounded-2xl bg-white px-5 py-4 shadow-[0_20px_40px_-15px_rgba(6,30,59,0.3)] sm:right-[-1.5rem]">
+              <p className="font-display text-2xl font-semibold text-ink">2 days</p>
+              <p className="text-[13px] font-medium text-muted">of mentorship &amp; real talk</p>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* ============== 09 — PARTNERS ============== */}
-      <section id="partners" className="bg-white">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 md:py-32">
-          <div className="text-center mb-16 md:mb-20">
-            <div className="inline-flex items-center gap-2 bg-[#0054a5]/[0.06] px-4 py-2 rounded-full mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0054a5]" />
-              <span className="text-[#0054a5] text-[12px] font-semibold tracking-[0.12em] uppercase">Partners</span>
-            </div>
-            <h2 className="text-[#0f0f23] font-extrabold text-[clamp(2rem,4vw,3rem)] leading-[1.1] tracking-[-0.02em] max-w-xl mx-auto">
-              Built with people already doing the work.
-            </h2>
-          </div>
-
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {PARTNERS.map((p) => (
-              <div
-                key={p}
-                className="group bg-[#f7f8fc] rounded-2xl px-8 py-7 border border-gray-200/60 hover:border-[#0054a5]/20 hover:shadow-lg hover:shadow-indigo-500/5 transition-all duration-300 flex items-center gap-4"
-              >
-                <div className="w-10 h-10 rounded-xl bg-[#0054a5]/[0.08] group-hover:bg-[#0054a5] flex items-center justify-center shrink-0 transition-colors duration-300">
-                  <svg className="w-5 h-5 text-[#0054a5] group-hover:text-white transition-colors duration-300" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 0h.008v.008h-.008V7.5Z" />
-                  </svg>
-                </div>
-                <span className="text-[#0f0f23] font-semibold text-[16px]">
-                  {p}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============== CTA ============== */}
-      <section id="apply" className="relative bg-[#0054a5] overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(255,189,88,0.15),transparent)]" />
-        <div className="relative max-w-4xl mx-auto px-5 sm:px-8 lg:px-12 py-28 md:py-40 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/[0.08] border border-white/[0.06] px-4 py-2 rounded-full mb-10">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FFBD58]" />
-            <span className="text-white/70 text-[12px] font-semibold tracking-[0.12em] uppercase">Cohort 2026</span>
-          </div>
-
-          <h2 className="text-white font-extrabold text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.08] tracking-[-0.025em] mb-6">
-            Real talk. Real growth.
-            <br />
-            <span className="text-[#FFBD58]">Start here.</span>
+        <div className="order-1 lg:order-2" data-reveal style={{ "--reveal-delay": "100ms" }}>
+          <Eyebrow>The program</Eyebrow>
+          <h2 className="heading-lg mt-5 text-ink">
+            A place to land while you figure out <span className="text-brand-blue">where you’re going.</span>
           </h2>
-
-          <p className="text-white/50 text-lg mb-12 max-w-md mx-auto">
-            Join the next cohort of young men ready to have the conversations that matter.
+          <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-muted">
+            Mentors who’ve walked the road. No lectures, no performance — just two days of honest conversation.
           </p>
 
-          <div className="flex flex-wrap justify-center gap-4">
-            <a
-              href="mailto:hello@boys2men.gh"
-              className="group inline-flex items-center gap-2.5 bg-[#FFBD58] text-[#0f0f23] font-semibold text-[15px] px-8 py-4 rounded-full hover:bg-[#ffcb78] transition-all duration-300 hover:shadow-xl hover:shadow-black/15 hover:-translate-y-0.5"
-            >
-              Apply as a Mentee
-              <svg className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-              </svg>
-            </a>
-            <a
-              href="mailto:hello@boys2men.gh"
-              className="inline-flex items-center gap-2 border border-white/20 text-white font-medium text-[15px] px-8 py-4 rounded-full hover:bg-white/10 hover:border-white/30 transition-all duration-300"
-            >
-              Become a Mentor
-            </a>
-            <a
-              href="mailto:hello@boys2men.gh"
-              className="inline-flex items-center gap-2 border border-white/20 text-white font-medium text-[15px] px-8 py-4 rounded-full hover:bg-white/10 hover:border-white/30 transition-all duration-300"
-            >
-              Partner with Us
-            </a>
-          </div>
+          <ul className="mt-10 grid max-w-md grid-cols-2 gap-3">
+            {FOCUS_AREAS.map((f) => (
+              <li key={f} className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3.5">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-blue-soft text-brand-blue">
+                  <CheckIcon />
+                </span>
+                <span className="text-[15px] font-medium text-ink">{f}</span>
+              </li>
+            ))}
+          </ul>
+
+          <a href="#agenda" className="btn-primary group mt-10">
+            See the agenda <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </a>
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* ============== FOOTER ============== */}
-      <footer className="bg-[#0f0f23]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-16">
-          <div className="grid md:grid-cols-12 gap-10 mb-12">
-            <div className="md:col-span-4">
-              <a href="#top" className="text-[22px] font-extrabold tracking-tight text-white inline-block mb-5">
-                Boys<span className="text-[#FFBD58]">2</span>Men
-              </a>
-              <p className="text-white/40 text-sm leading-relaxed max-w-xs">
-                A mentorship program for young Ghanaian men, 18–30 — building
-                the room manhood deserves.
-              </p>
+/* ------------------------------------------------------------------ */
+/* Pillars                                                             */
+/* ------------------------------------------------------------------ */
+
+function Pillars() {
+  return (
+    <section className="relative overflow-hidden bg-brand-blue py-24 lg:py-32">
+      {/* Oversized logo figures as texture */}
+      <div className="pointer-events-none absolute -right-48 top-1/2 hidden -translate-y-1/2 opacity-[0.07] lg:block" aria-hidden>
+        <div className="relative h-[520px] w-[560px]">
+          <div className="absolute left-[8%] top-0 h-[38%] w-[38%] rounded-full bg-white" />
+          <div className="absolute bottom-0 left-0 h-[55%] w-[56%] rounded-t-full border-[64px] border-b-0 border-white" />
+          <div className="absolute right-[6%] top-[22%] h-[28%] w-[28%] rounded-full bg-white" />
+          <div className="absolute bottom-0 right-0 h-[45%] w-[48%] rounded-t-full border-[56px] border-b-0 border-white" />
+        </div>
+      </div>
+
+      <div className="container-site relative">
+        <SectionHeader dark eyebrow="What we stand for" title="Three commitments, one purpose." />
+        <div className="mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
+          {PILLARS.map((p, i) => (
+            <div key={p.title} data-reveal style={{ "--reveal-delay": `${i * 100}ms` }} className="border-t border-white/20 pt-8">
+              <span className="font-display text-sm font-semibold text-brand-orange">0{i + 1}</span>
+              <h3 className="mt-5 font-display text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-white">
+                {p.title}
+              </h3>
+              <p className="mt-4 max-w-xs text-[16px] leading-relaxed text-white/75">{p.body}</p>
             </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
-            <div className="md:col-span-2">
-              <p className="text-white/30 text-[11px] font-semibold tracking-[0.15em] uppercase mb-5">Program</p>
-              <ul className="space-y-3 text-sm">
-                <li><a href="#reality" className="text-white/50 hover:text-[#FFBD58] transition-colors duration-200">About</a></li>
-                <li><a href="#program" className="text-white/50 hover:text-[#FFBD58] transition-colors duration-200">Program</a></li>
-                <li><a href="#agenda" className="text-white/50 hover:text-[#FFBD58] transition-colors duration-200">Agenda</a></li>
-                <li><a href="#partners" className="text-white/50 hover:text-[#FFBD58] transition-colors duration-200">Partners</a></li>
-              </ul>
+/* ------------------------------------------------------------------ */
+/* Topics                                                              */
+/* ------------------------------------------------------------------ */
+
+function Topics() {
+  return (
+    <section className="bg-white py-24 lg:py-32">
+      <div className="container-site">
+        <SectionHeader
+          eyebrow="The conversations"
+          title="Eight conversations that don’t happen anywhere else."
+          intro="Each session is led by mentors who speak from experience, not theory."
+        />
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {TOPICS.map((t, i) => (
+            <div
+              key={t.name}
+              data-reveal
+              style={{ "--reveal-delay": `${(i % 4) * 70}ms` }}
+              className="group relative rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/30 hover:shadow-[0_20px_40px_-24px_rgba(0,84,166,0.45)] lg:p-7"
+            >
+              <span className="absolute right-6 top-6 text-[13px] font-semibold text-muted/50 transition-colors group-hover:text-brand-orange">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-blue-soft text-brand-blue transition-colors duration-300 group-hover:bg-brand-blue group-hover:text-white">
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" d={t.path} />
+                </svg>
+              </span>
+              <h3 className="mt-8 font-display text-lg font-semibold tracking-tight text-ink">{t.name}</h3>
             </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
-            <div className="md:col-span-2">
-              <p className="text-white/30 text-[11px] font-semibold tracking-[0.15em] uppercase mb-5">Get Involved</p>
-              <ul className="space-y-3 text-sm">
-                <li><a href="#apply" className="text-white/50 hover:text-[#FFBD58] transition-colors duration-200">Apply</a></li>
-                <li><a href="#apply" className="text-white/50 hover:text-[#FFBD58] transition-colors duration-200">Mentor</a></li>
-                <li><a href="#apply" className="text-white/50 hover:text-[#FFBD58] transition-colors duration-200">Partner</a></li>
-                <li><a href="#apply" className="text-white/50 hover:text-[#FFBD58] transition-colors duration-200">Donate</a></li>
-              </ul>
-            </div>
+/* ------------------------------------------------------------------ */
+/* Agenda                                                              */
+/* ------------------------------------------------------------------ */
 
-            <div className="md:col-span-4">
-              <p className="text-white/30 text-[11px] font-semibold tracking-[0.15em] uppercase mb-5">Contact</p>
-              <a
-                href="mailto:hello@boys2men.gh"
-                className="text-white font-semibold text-lg hover:text-[#FFBD58] transition-colors duration-200 block mb-5"
-              >
-                hello@boys2men.gh
-              </a>
-              <div className="flex gap-3">
-                {["IG", "LinkedIn", "X"].map((s) => (
-                  <a
-                    key={s}
-                    href="#"
-                    className="w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white/50 text-xs font-semibold hover:bg-[#FFBD58] hover:text-[#0f0f23] hover:border-[#FFBD58] transition-all duration-200"
-                  >
-                    {s}
-                  </a>
-                ))}
+function Agenda() {
+  return (
+    <section id="agenda" className="bg-surface py-24 lg:py-32">
+      <div className="container-site">
+        <SectionHeader
+          eyebrow="The weekend"
+          title="The shape of two days."
+          intro="A focused weekend in Accra, built around mentorship blocks and real one-on-one time."
+        />
+        <div className="mt-14 grid gap-6 md:grid-cols-2">
+          {AGENDA.map((d, di) => (
+            <div
+              key={d.day}
+              data-reveal
+              style={{ "--reveal-delay": `${di * 100}ms` }}
+              className="rounded-3xl border border-line bg-white p-7 sm:p-9"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-2xl font-semibold tracking-tight text-ink">{d.day}</h3>
+                <span className="rounded-full bg-brand-orange-soft px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-[#B35F00]">
+                  {d.weekday}
+                </span>
               </div>
+              <ol className="relative mt-8 ml-[5px] border-l border-line">
+                {d.items.map((it) => (
+                  <li key={it.time} className="relative pb-7 pl-7 last:pb-0">
+                    <span className="absolute -left-[6px] top-1.5 h-[11px] w-[11px] rounded-full border-2 border-brand-blue bg-white" aria-hidden />
+                    <p className="text-[13px] font-semibold tabular-nums text-brand-blue">{it.time}</p>
+                    <p className="mt-1 text-[17px] font-medium text-ink">{it.title}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Audience                                                            */
+/* ------------------------------------------------------------------ */
+
+function Audience() {
+  return (
+    <section className="relative overflow-hidden bg-brand-navy py-24 lg:py-32">
+      <div className="pointer-events-none absolute -right-40 bottom-0 h-[420px] w-[420px] rounded-full bg-brand-blue/30 blur-3xl" aria-hidden />
+      <div className="container-site relative grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
+        <div data-reveal>
+          <Eyebrow dark>Who it’s for</Eyebrow>
+          <h2 className="heading-lg mt-5 text-white">
+            If this is you, <span className="text-brand-orange">this is for you.</span>
+          </h2>
+          <ul className="mt-10 space-y-4">
+            {AUDIENCE_POINTS.map((p) => (
+              <li key={p} className="flex items-start gap-4">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-orange text-brand-navy">
+                  <CheckIcon />
+                </span>
+                <span className="text-[17px] leading-relaxed text-white/85">{p}</span>
+              </li>
+            ))}
+          </ul>
+          <a href="#join" className="btn-orange group mt-12">
+            Apply for the cohort <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </a>
+        </div>
+
+        <div data-reveal style={{ "--reveal-delay": "120ms" }}>
+          <div className="relative mx-auto max-w-[440px] lg:mr-0">
+            <div className="arch aspect-[4/5] overflow-hidden bg-brand-blue ring-1 ring-white/10">
+              <Photo img={IMAGES.audience} />
+            </div>
+            <div className="absolute -left-4 top-10 rounded-2xl bg-brand-orange px-5 py-4 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] sm:-left-8">
+              <p className="font-display text-3xl font-semibold text-brand-navy">18–30</p>
+              <p className="text-[13px] font-semibold text-brand-navy/75">Young men across Ghana</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Merch                                                               */
+/* ------------------------------------------------------------------ */
+
+function MerchCard({ item, className = "" }) {
+  return (
+    <figure
+      className={`group relative overflow-hidden rounded-3xl ${className}`}
+      style={{ backgroundColor: item.bg }}
+    >
+      <img
+        src={item.src}
+        alt={`${item.name} — ${item.detail}`}
+        className="absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-700 group-hover:scale-[1.04]"
+        loading="lazy"
+      />
+      <figcaption className="absolute bottom-3 left-3 right-3 rounded-2xl bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur sm:bottom-4 sm:left-4 sm:right-auto">
+        <span className="block font-display text-[14px] font-semibold leading-tight text-ink">{item.name}</span>
+        <span className="mt-0.5 block text-[12px] font-medium leading-tight text-muted">{item.detail}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Merch() {
+  const [polo, tee, mug, cap] = MERCH;
+  return (
+    <section id="merch" className="bg-white py-24 lg:py-32">
+      <div className="container-site">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end" data-reveal>
+          <div className="lg:col-span-7">
+            <Eyebrow>Merch</Eyebrow>
+            <h2 className="heading-lg mt-5 text-ink">Wear the mission.</h2>
+          </div>
+          <div className="lg:col-span-5 lg:pb-2">
+            <p className="text-[17px] leading-relaxed text-muted">
+              Official Men Evolving Network apparel and accessories, available at cohort events.
+            </p>
+            <a href={`${MAILTO}?subject=Merch%20request`} className="mt-5 inline-flex items-center gap-2 font-semibold text-brand-blue transition-all hover:gap-3">
+              Request merch <ArrowRight />
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-14 grid auto-rows-[220px] grid-cols-2 gap-4 sm:auto-rows-[280px] lg:grid-cols-4 lg:gap-5" data-reveal>
+          <MerchCard item={polo} className="col-span-2 border border-line lg:row-span-2" />
+          <MerchCard item={tee} className="row-span-2" />
+          <MerchCard item={mug} />
+          <MerchCard item={cap} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Partners                                                            */
+/* ------------------------------------------------------------------ */
+
+function Partners() {
+  return (
+    <section id="partners" className="border-t border-line bg-surface py-24 lg:py-28">
+      <div className="container-site grid gap-12 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-4" data-reveal>
+          <Eyebrow>Partners</Eyebrow>
+          <h2 className="heading-lg mt-5 text-ink">Built with people already doing the work.</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8" data-reveal style={{ "--reveal-delay": "100ms" }}>
+          {PARTNERS.map((p) => (
+            <div
+              key={p}
+              className="flex h-24 items-center justify-center rounded-2xl border border-line bg-white px-4 text-center font-display text-[15px] font-semibold text-muted transition-colors hover:text-ink sm:h-28 sm:text-base"
+            >
+              {p}
+            </div>
+          ))}
+          <a
+            href={`${MAILTO}?subject=Partnership`}
+            className="group flex h-24 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-brand-blue/40 bg-brand-blue-soft px-4 text-center font-display text-[15px] font-semibold text-brand-blue transition-colors hover:bg-brand-blue hover:text-white sm:h-28 sm:text-base"
+          >
+            Become a partner
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* CTA                                                                 */
+/* ------------------------------------------------------------------ */
+
+function JoinCTA() {
+  return (
+    <section id="join" className="bg-white py-20 lg:py-28">
+      <div className="container-site">
+        <div className="relative overflow-hidden rounded-[32px] bg-brand-blue px-7 py-16 sm:px-12 md:px-16 md:py-20" data-reveal>
+          {/* Decorative figures */}
+          <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-brand-orange md:right-16 md:top-12 md:h-32 md:w-32" aria-hidden />
+          <div
+            className="pointer-events-none absolute -bottom-2 right-[-60px] hidden h-64 w-80 rounded-t-full border-[48px] border-b-0 border-white/10 md:block"
+            aria-hidden
+          />
+
+          <div className="relative max-w-2xl">
+            <Eyebrow dark>Cohort 2026</Eyebrow>
+            <h2 className="heading-xl mt-6 text-[clamp(2.25rem,5vw,4rem)] text-white">
+              Real talk. Real growth.
+              <br />
+              <span className="text-brand-orange">Start here.</span>
+            </h2>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/80">
+              Join the next cohort of young men ready for the conversations that matter.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <a href={`${MAILTO}?subject=Mentee%20application`} className="btn-orange group">
+                Apply as a mentee <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </a>
+              <a href={`${MAILTO}?subject=Mentor%20application`} className="btn-ghost-dark">
+                Become a mentor
+              </a>
+              <a href={`${MAILTO}?subject=Partnership`} className="btn-ghost-dark">
+                Partner with us
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer                                                              */
+/* ------------------------------------------------------------------ */
+
+function Footer() {
+  return (
+    <footer className="bg-brand-navy text-white">
+      <div className="container-site py-16 lg:py-20">
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <img src="/brand/logo-white.png" alt="Men Evolving Network" className="h-14 w-auto" />
+            <p className="mt-6 max-w-xs text-[15px] leading-relaxed text-white/60">
+              A mentorship network for young men in Ghana, aged 18–30.
+            </p>
+            <div className="mt-7 flex gap-2">
+              {SOCIALS.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  aria-label={s.label}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/70 transition-all hover:border-brand-orange hover:bg-brand-orange hover:text-brand-navy"
+                >
+                  {s.icon}
+                </a>
+              ))}
             </div>
           </div>
 
-          <div className="border-t border-white/[0.06] pt-6 flex flex-col md:flex-row justify-between gap-2 text-[13px] text-white/30">
-            <p>&copy; 2026 Boys2Men &middot; Accra, Ghana</p>
-            <p className="text-white/50 font-medium">Navigating Manhood</p>
+          <div className="md:col-span-2">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">Explore</p>
+            <ul className="mt-5 space-y-3 text-[15px]">
+              {NAV_LINKS.map((l) => (
+                <li key={l.label}>
+                  <a href={l.href} className="text-white/70 transition-colors hover:text-white">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="md:col-span-2">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">Get involved</p>
+            <ul className="mt-5 space-y-3 text-[15px]">
+              {["Apply", "Mentor", "Partner", "Donate"].map((l) => (
+                <li key={l}>
+                  <a href={`${MAILTO}?subject=${l}`} className="text-white/70 transition-colors hover:text-white">
+                    {l}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="md:col-span-3">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">Contact</p>
+            <a href={MAILTO} className="mt-5 block font-display text-lg font-semibold text-white transition-colors hover:text-brand-orange">
+              {CONTACT_EMAIL}
+            </a>
+            <p className="mt-2 text-[15px] text-white/60">Accra, Ghana</p>
           </div>
         </div>
-      </footer>
+
+        <div className="mt-16 flex flex-col justify-between gap-3 border-t border-white/10 pt-8 text-[13px] text-white/45 sm:flex-row">
+          <p>© 2026 Men Evolving Network. All rights reserved.</p>
+          <p className="font-medium text-brand-orange">Building Men Of Purpose</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
+
+export default function Home() {
+  // Scroll-reveal: content stays visible if JS never runs.
+  useEffect(() => {
+    const root = document.documentElement;
+    const els = document.querySelectorAll("[data-reveal]");
+    if (!("IntersectionObserver" in window)) return;
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => {
+      io.disconnect();
+      root.classList.remove("js-reveal");
+    };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-white text-ink">
+      <Navbar />
+      <main>
+        <Hero />
+        <About />
+        <Numbers />
+        <Challenges />
+        <Program />
+        <Pillars />
+        <Topics />
+        <Agenda />
+        <Audience />
+        <Merch />
+        <Partners />
+        <JoinCTA />
+      </main>
+      <Footer />
     </div>
   );
 }
