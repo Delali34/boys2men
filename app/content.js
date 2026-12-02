@@ -13,9 +13,10 @@ export const NAV_LINKS = [
 // Photo order as approved: crossroads → podium → blue-suit portrait → white shirt
 export const IMAGES = {
   hero: { src: "/img2.jpg", alt: "A man in a yellow coat standing alone at a crossroads", position: "50% 50%" },
-  about: { src: "/img3.jpg", alt: "A young man in a blue suit speaking at a podium", position: "58% 50%" },
-  program: { src: "/img1.jpg", alt: "A smiling man in a blue suit and red tie", position: "50% 20%" },
-  audience: { src: "/img4.jpg", alt: "A smiling man in a white shirt leaning on a railing", position: "50% 30%" },
+  // Brand artwork: shown whole (contain), never cropped
+  about: { src: "/brand/logo-stacked-blue.jpg", alt: "Men Evolving Network logo — Building Men Of Purpose", fit: "contain" },
+  program: { src: "/brand/mark-square.jpg", alt: "Men Evolving Network mark", fit: "contain" },
+  audience: { src: "/brand/logo-stacked-reverse.jpg", alt: "Men Evolving Network logo on blue", fit: "contain" },
 };
 
 export const DETAILS = [

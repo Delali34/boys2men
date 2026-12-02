@@ -44,7 +44,7 @@ function Photo({ img, className = "", eager = false }) {
     <img
       src={img.src}
       alt={img.alt}
-      className={`h-full w-full object-cover ${className}`}
+      className={`h-full w-full ${img.fit === "contain" ? "object-contain" : "object-cover"} ${className}`}
       style={{ objectPosition: img.position }}
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : undefined}
@@ -280,7 +280,7 @@ function About() {
       </blockquote>
 
       <div className="mt-14 grid gap-10 md:grid-cols-2 md:gap-12">
-        <div className="aspect-[4/5] overflow-hidden bg-line">
+        <div className="aspect-square overflow-hidden border border-line bg-white">
           <Photo img={IMAGES.about} />
         </div>
         <div className="flex flex-col">
@@ -350,7 +350,7 @@ function Program() {
             See the weekend agenda <Arrow />
           </a>
         </div>
-        <div className="aspect-[4/5] overflow-hidden bg-line md:mt-0">
+        <div className="aspect-square overflow-hidden border border-line bg-white">
           <Photo img={IMAGES.program} />
         </div>
       </div>
@@ -416,8 +416,8 @@ function Agenda() {
 function Audience() {
   return (
     <section className="grid bg-brand-blue lg:grid-cols-2">
-      <div className="relative h-[440px] bg-brand-blue-dark sm:h-[560px] lg:h-auto lg:min-h-[640px]">
-        <Photo img={IMAGES.audience} className="absolute inset-0" />
+      <div className="relative h-[400px] border-b border-white/15 bg-[#0154A4] sm:h-[520px] lg:h-auto lg:min-h-[640px] lg:border-b-0 lg:border-r">
+        <Photo img={IMAGES.audience} className="absolute inset-0 p-8 sm:p-12" />
       </div>
       <div className="flex flex-col justify-center px-5 py-16 sm:px-8 sm:py-20 lg:py-24 lg:pl-16 lg:pr-[max(2.5rem,calc((100vw-1240px)/2+2.5rem))]">
         <p className="label text-white/70">Who it’s for</p>
